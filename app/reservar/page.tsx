@@ -13,6 +13,10 @@ export default function Reservar() {
     const existentes = JSON.parse(localStorage.getItem("reservas") || "[]");
     existentes.push(reserva);
     localStorage.setItem("reservas", JSON.stringify(existentes));
+    
+    const mensaje = `Hola! Quiero reservar una mesa.%0ANombre: ${nombre}%0AWhatsApp: ${whatsapp}%0AFecha: ${fecha}%0AHora: ${hora}%0APersonas: ${personas}`;
+    window.open(`https://wa.me/51947343728?text=${mensaje}`, "_blank");
+    
     const params = new URLSearchParams({ nombre, whatsapp, fecha, hora, personas });
     window.location.href = `/confirmacion?${params.toString()}`;
   };
