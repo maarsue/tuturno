@@ -8,6 +8,7 @@ interface Reserva {
   fecha: string;
   hora: string;
   personas: string;
+  estado: string;
 }
 
 export default function Admin() {
@@ -15,8 +16,33 @@ export default function Admin() {
 
   useEffect(() => {
     const guardadas = JSON.parse(localStorage.getItem("reservas") || "[]");
-    setReservas(guardadas);
+    const conEstado = guardadas.map((r: Reserva) => ({ ...r, estado: r.estado || "confirmada" }));
+    setReservas(conEstado);
   }, []);
+
+  const guardar = (nuevas: Reserva[]) => {
+    setReservas(nuevas);
+    localStorage.setItem("reservas", JSON.stringify(nuevas));
+  };
+
+  const confirmar = (id: number) => {
+    guardar(reservas.map(r => r.id === id ? { ...r, estado: "confirmada" } : r));
+  };
+
+  const cancelar = (id: number) => {
+    guardar(reservas.map(r => r.id === id ? { ...r, estado: "cancelada" } : r));
+  };
+
+  const eliminar = (id: number) => {
+    guardar(reservas.filter(r => r.id !== id));
+  };
+
+  const limpiarTodo = () => {
+    guardar([]);
+  };
+
+  const confirmadas = reservas.filter(r => r.estado === "confirmada").length;
+  const pendientes = reservas.filter(r => r.estado === "pendiente").length;
 
   return (
     <main className="min-h-screen bg-gray-50">
@@ -25,9 +51,14 @@ export default function Admin() {
           <h1 className="text-2xl font-bold">Panel de Administración</h1>
           <p className="text-green-100 text-sm">TuTurno — El Arte del Café</p>
         </div>
-        <span className="bg-white text-green-600 font-bold px-4 py-2 rounded-full text-sm">
-          {new Date().toLocaleDateString("es-PE")}
-        </span>
+        <div className="flex items-center gap-4">
+          <span className="bg-white text-green-600 font-bold px-4 py-2 rounded-full text-sm">
+            {new Date().toLocaleDateString("es-PE")}
+          </span>
+          <button onClick={limpiarTodo} className="bg-red-500 text-white px-4 py-2 rounded-full text-sm font-bold">
+            Limpiar todo
+          </button>
+        </div>
       </div>
 
       <div className="max-w-5xl mx-auto px-6 py-10">
@@ -37,11 +68,11 @@ export default function Admin() {
             <p className="text-gray-500 mt-1">Reservas totales</p>
           </div>
           <div className="bg-white rounded-xl shadow-sm p-6 text-center">
-            <p className="text-4xl font-bold text-green-600">{reservas.length}</p>
+            <p className="text-4xl font-bold text-green-600">{confirmadas}</p>
             <p className="text-gray-500 mt-1">Confirmadas</p>
           </div>
           <div className="bg-white rounded-xl shadow-sm p-6 text-center">
-            <p className="text-4xl font-bold text-yellow-500">0</p>
+            <p className="text-4xl font-bold text-yellow-500">{pendientes}</p>
             <p className="text-gray-500 mt-1">Pendientes</p>
           </div>
         </div>
@@ -61,6 +92,7 @@ export default function Admin() {
                   <th className="px-6 py-4 text-left">Hora</th>
                   <th className="px-6 py-4 text-left">Personas</th>
                   <th className="px-6 py-4 text-left">Estado</th>
+                  <th className="px-6 py-4 text-left">Acciones</th>
                 </tr>
               </thead>
               <tbody>
@@ -72,9 +104,24 @@ export default function Admin() {
                     <td className="px-6 py-4 text-gray-700">{r.hora}</td>
                     <td className="px-6 py-4 text-gray-700">{r.personas}</td>
                     <td className="px-6 py-4">
-                      <span className="px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700">
-                        confirmada
+                      <span className={`px-3 py-1 rounded-full text-xs font-bold ${
+                        r.estado === "confirmada" ? "bg-green-100 text-green-700" :
+                        r.estado === "cancelada" ? "bg-red-100 text-red-700" :
+                        "bg-yellow-100 text-yellow-700"
+                      }`}>
+                        {r.estado}
                       </span>
+                    </td>
+                    <td className="px-6 py-4 flex gap-2">
+                      <button onClick={() => confirmar(r.id)} className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-bold">
+                        Confirmar
+                      </button>
+                      <button onClick={() => cancelar(r.id)} className="bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full text-xs font-bold">
+                        Cancelar
+                      </button>
+                      <button onClick={() => eliminar(r.id)} className="bg-red-100 text-red-700 px-3 py-1 rounded-full text-xs font-bold">
+                        Eliminar
+                      </button>
                     </td>
                   </tr>
                 ))}
